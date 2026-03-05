@@ -30,7 +30,7 @@ Before running this workflow, ensure you have:
    - Access to n8n editor
 
 2. **API Credentials**
-   - **Groq API Key**: Get from [console.groq.com](https://console.groq.com)
+   - **Groq API Key**
    - **LinkedIn OAuth2 Credentials**: Configure via LinkedIn Developer Portal
    - **Microsoft Outlook Account**: For email-based approvals
    - **Groq Account**: Connected to n8n as `Groq account`
@@ -54,7 +54,7 @@ Before running this workflow, ensure you have:
 #### Groq API Credential
 1. In the workflow, click on **Groq Chat Model** node
 2. Select or create a new **Groq account** credential
-3. Add your Groq API key from [console.groq.com](https://console.groq.com)
+3. Add your Groq API key
 4. Save and test the connection
 
 #### LinkedIn OAuth2
@@ -151,16 +151,6 @@ Edit the **Basic LLM Chain** node's prompt to change:
 - Emoji usage
 - Hashtag preferences
 
-## Troubleshooting
-
-| Issue | Solution |
-|-------|----------|
-| RSS feeds not updating | Check feed URLs are valid and publicly accessible |
-| LLM not generating posts | Verify Groq API key is valid and has remaining credits |
-| LinkedIn post fails | Ensure OAuth token is fresh; re-authorize the LinkedIn connection |
-| Email not received | Check spam folder; verify email address in Outlook node |
-| JSON parsing error | Review Groq response format; may need to adjust JavaScript code node |
-
 ## Environment Variables (Optional)
 
 For n8n Cloud deployments, you can set:
@@ -169,18 +159,3 @@ GROQ_API_KEY=your_key_here
 EMAIL_RECIPIENT=your_email@example.com
 ```
 
-## License
-
-MIT
-
-## Support
-
-For issues with:
-- **n8n**: Visit [n8n community](https://community.n8n.io)
-- **Groq API**: See [Groq API docs](https://console.groq.com/docs)
-- **This workflow**: Check the GitHub issues
-
-## Author
-
-LinkedIn Automation Workflow
-Repository: https://github.com/ThanuSree59/Linkedin-Automation
