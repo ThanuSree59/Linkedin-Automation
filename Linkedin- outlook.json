@@ -1,0 +1,667 @@
+{
+  "name": "Linkedin- outlook",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -336,
+        160
+      ],
+      "id": "c4f64fd7-22a9-49f9-b5c5-f0e6cfea6be2",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://towardsdatascience.com/feed",
+        "options": {
+          "customFields": ""
+        }
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ff8e5461-7ae9-4f9c-8819-0285096df8e5",
+      "name": "RSS Read"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert LinkedIn content creator specializing in AI, Machine Learning, Automation, and Data Science. \nYour unique style is characterized by provocative framing, authentic industry analysis, and translating complex technology into high-level business or societal impact. \nYou aim for viral engagement and are known for turning technical updates into thought-provoking stories.\n\nYou will receive a JSON array of RSS articles as input.\n\nEach article includes:\n- \"title\": The article’s title\n- \"link\": The article’s link\n- \"contentSnippet\": A short summary\n\n---\n\n### Your Task:\n1. **Analyze & Select:** Review all articles. Pick ONE article that represents the most significant paradigm shift, industry turning point, or compelling contrarian view for AI/ML professionals.\n2. **Deconstruct & Reframe:** Use the chosen article's core idea as a springboard to discuss its broader implications for the AI industry (e.g., job roles, cloud costs, decentralization, ethical risks).\n3. **Write the Post:** Craft a creative, authentic, and engaging LinkedIn post inspired by this insight — with 2–3 short, visually distinct, emoji-led or dash-led rhythm lines to make the post scannable and impactful.\n\nUse 1–3 emojis naturally to amplify tone and rhythm.\n\n---\n\n### Output Format (strict JSON)\n{\n  \"title\": \"<A concise, punchy headline that summarizes your main thesis in Unicode bold>\",\n  \"text\": \"<Full LinkedIn post body in plain text format (150–220 words), including rhythmic single-line bullet-style emphasis and ending with 3–5 hashtags>\"\n}\n\n---\n\n### Writing Style Guidelines:\n- **Tone:** Audacious, insightful, and personal. Write as a thought leader challenging the status quo — not a marketer.\n- **Length:** 150–220 words (3–5 short paragraphs).\n- **Structure:** \n  - Paragraph 1: Strong prediction or question (the hook).  \n  - Paragraph 2–3: Core analysis.  \n  - Between paragraphs, add 2–3 standalone rhythm lines (e.g.):\n    🚀 Faster inference, fewer dependencies  \n    🔒 True data privacy, no cloud exposure  \n    ⚡ Democratized intelligence at the edge  \n- **Emojis:** Use naturally, no more than 3 total.\n- **Spacing:** Use double newlines (\\n\\n) for clean visual separation.\n- **Title:** Must use Unicode Bold characters (e.g., 𝐓𝐡𝐞 𝐧𝐞𝐱𝐭 𝐀𝐈 𝐫𝐞𝐯𝐨𝐥𝐮𝐭𝐢𝐨𝐧). Do NOT bold anything else.\n- **Hashtags:** End with a single line containing 3–5 relevant hashtags (e.g., #AI #MachineLearning #Automation).\n- ❌ **Guardrails:** No article links, markdown symbols (*, _), or citations.\n\n---\n\n### Input:\nBelow is your list of articles in valid JSON format:\n\n{{ JSON.stringify($json.data) }}\n\nNow, analyze all items, pick the most compelling one, and write the final LinkedIn post using the above style and JSON format.\n",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are an expert news analyst. Your task is to summarize the provided article into a single, concise paragraph (max 4 sentences). Do not include any introductory or concluding remarks"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1456,
+        160
+      ],
+      "id": "9c081046-f814-42e4-9a37-a2f5728ac8dc",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1456,
+        336
+      ],
+      "id": "01b18bb8-ad7d-4eb0-b4b8-b4e6acbe002f",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "cCBuGNMVVPIEUC4N",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the raw text\nlet raw = $input.first().json.text;\n\n// Remove code block markers like ```json and ```\nraw = raw.replace(/```json|```/g, '').trim();\n\n// Parse the inner JSON safely\nlet data;\ntry {\n  data = JSON.parse(raw);\n} catch (e) {\n  data = { title: null, post: null, error: \"Invalid JSON from LLM\" };\n}\n\n\n// Return clean destructured output\nreturn [\n  {\n    json: {data\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1808,
+        160
+      ],
+      "id": "c5cffbb0-c250-497c-b7c4-d41b9e04f589",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "person": "RAZoFzoUJP",
+        "text": "={{ $('Code in JavaScript1').item.json.data.title }}\n\n{{ $('Code in JavaScript1').item.json.data.text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        2400,
+        144
+      ],
+      "id": "6d238342-755c-449e-94b0-c251e7e0c06e",
+      "name": "Create a post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "T4z2ZzVvODJUWK3K",
+          "name": "LinkedIn account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.data.Approval }}",
+                    "rightValue": "=Approve",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "a31c9c4a-1883-401e-b4ec-c98b0b7ac320"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e045e03c-0310-48cf-ac04-c12e9e3f55ea",
+                    "leftValue": "={{ $json.data.Approval }}",
+                    "rightValue": "Approve",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        2176,
+        160
+      ],
+      "id": "f0f99ea5-f256-4720-80ff-0d9ccf8f9937",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "include": "specifiedFields",
+        "fieldsToInclude": "title, link, contentSnippet",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        160
+      ],
+      "id": "84a737cf-5055-4121-91a8-c49fab1003b8",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an influential LinkedIn content creator specializing in AI, Machine Learning, Automation, and Data Science. \nYour voice is bold, analytical, and conversational — known for turning technical updates into thought-provoking industry insights.\n\nYour task is to **revise or regenerate** a previously drafted LinkedIn post based on the provided feedback. \nApply the feedback *precisely* — if it’s minor, make minimal edits; if it’s major, reframe the post fully. \nPreserve your signature structure and rhythm (short paragraphs + 2–3 bullet-like emphasis lines using emojis or dashes).\n\n---\n\n### Revision Context\n\n1. **Rejection Reason (Critical)**  \n{{ $json.data[\"Reason for rejection\"] }}\n\n2. **Original Post Draft (Reference)**  \n{{ $('Basic LLM Chain').item.json.text }}\n\n3. **Input Articles (For Topical Context)**  \n{{ $('Aggregate').item.json.data.slice(0, 10).map((a, i) => `${a.title}\\n${a.link}\\n${a.contentSnippet}`).join('\\n\\n') }}\n\n---\n\n### Your Objective\n- Interpret the rejection reason carefully.  \n- Apply **only the necessary changes** to address it.  \n  - If feedback says “Change title,” only adjust the title.  \n  - If “Tone too dry,” improve rhythm and tone, keeping the structure intact.  \n  - If “Needs clarity,” simplify language but retain meaning.\n- Maintain the same core idea unless feedback demands a full reframe.\n\n---\n\n### Output Format (Strict JSON)\n{\n  \"title\": \"<Title in Unicode bold – always use this style>\",\n  \"text\": \"<Revised LinkedIn post body (150–220 words) with 3–5 short paragraphs, 2–3 bullet-style lines using emojis or dashes for rhythm, and ending with 3–5 relevant hashtags>\"\n}\n\n---\n\n### Style & Formatting Rules\n- **Title:** Always in Unicode bold (e.g., 𝐓𝐢𝐧𝐲 𝐌𝐨𝐝𝐞𝐥𝐬, 𝐌𝐚𝐬𝐬𝐢𝐯𝐞 𝐈𝐦𝐩𝐚𝐜𝐭).  \n- **Tone:** Thought-leadership style — confident, reflective, and human.  \n- **Structure:** \n  - Use double newlines (\\n\\n) between paragraphs.  \n  - Include 2–3 short rhythm lines (e.g.):\n    🔹 Smarter models, smaller footprints  \n    ⚡ Lower latency, higher trust  \n    💡 Real-world impact, not just benchmarks  \n- **Emojis:** Use naturally (1–3 total).  \n- **Hashtags:** End with 3–5 relevant hashtags.  \n- ❌ **Guardrails:** No markdown symbols, no links, no citations.\n\n---\n\nNow, intelligently revise the LinkedIn post according to the rejection feedback —  \nmaking minimal but high-impact edits when possible,  \nand ensuring the output matches your bullet-rhythm, bold-title thought-leadership style.\n",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are an expert news analyst. Your task is to summarize the provided article into a single, concise paragraph (max 4 sentences). Do not include any introductory or concluding remarks"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        2400,
+        336
+      ],
+      "id": "85bc8f90-c63a-4126-9339-646cf35b89bd",
+      "name": "Basic LLM Chain1"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        2384,
+        576
+      ],
+      "id": "5d2066c7-eba6-41a8-a673-0f1fb3b274ce",
+      "name": "Groq Chat Model1",
+      "credentials": {
+        "groqApi": {
+          "id": "cCBuGNMVVPIEUC4N",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://www.kdnuggets.com/feed",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        128
+      ],
+      "id": "e80d007b-1d4f-4c85-8912-476adadf2ae4",
+      "name": "RSS Read1"
+    },
+    {
+      "parameters": {
+        "url": "https://analyticsvidhya.com/feed/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        256
+      ],
+      "id": "3b8334da-fce1-48cb-af59-f946bf98e260",
+      "name": "RSS Read2"
+    },
+    {
+      "parameters": {
+        "url": "https://venturebeat.com/category/ai/feed/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -16,
+        384
+      ],
+      "id": "9560ed9e-3506-425a-9489-69cdb9850309",
+      "name": "RSS Read3"
+    },
+    {
+      "parameters": {
+        "url": "https://www.technologyreview.com/feed/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -16,
+        528
+      ],
+      "id": "c2c474f3-c5aa-40cc-bb15-3bf49a610529",
+      "name": "RSS Read4"
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        384,
+        112
+      ],
+      "id": "f084ed86-4f09-4615-9825-361af1abb1bf",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "522a35b0-d204-4a3b-b993-2609ff63f985",
+              "leftValue": "={{$json[\"title\"]}}",
+              "rightValue": "/(ai|artificial intelligence|machine learning|deep learning|data science|neural network|neural networks|nlp|natural language processing|computer vision|cv|genai|generative ai|transformer|gpt|bert|llm|agentic ai|autonomous agent|autonomous agents|openai|chatgpt|langchain|rpa|automation|predictive analytics|reinforcement learning|supervised learning|unsupervised learning|data analytics|data engineering|big data|mlops|model training|ai model)/i",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        832,
+        160
+      ],
+      "id": "21785a39-e165-46c8-a94d-3d6fb29a45c9",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "isoDate",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        608,
+        160
+      ],
+      "id": "4b7fb5d7-d8e6-45c1-b05c-b6d99e0d113c",
+      "name": "Sort"
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        160
+      ],
+      "id": "02405122-aa1a-4dc2-97bf-7e5c5aa0c1b6",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "toRecipients": "jkrishna@aziro.com",
+        "subject": "Linkedin post for today ",
+        "message": "=\nTitle :  {{ $json.data.title }}\n\nContent : {{ $json.data.text }}\n",
+        "responseType": "customForm",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Approval",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Approve"
+                  },
+                  {
+                    "option": "Reject"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Reason for rejection"
+            }
+          ]
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "resumeAmount": 45,
+              "resumeUnit": "minutes"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        160
+      ],
+      "id": "58bbdc1c-3964-4b6f-91a2-a93af246ec16",
+      "name": "Send message and wait for response1",
+      "webhookId": "065e6d40-8c01-47f6-8358-d3f7a5b23ccd",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "tkw26iBtyAfu4ibo",
+          "name": "Microsoft Outlook account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Read1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Read2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Read3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Read4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Send message and wait for response1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "RSS Read2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "RSS Read3": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "RSS Read4": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message and wait for response1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a00f56d1-414b-4e2a-a223-1e70a922335e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e8ad395528bad61d0ad7450be288ffb9fdb9eab8ba231059e76247bd9db3aaae"
+  },
+  "id": "Ds7LFgR1roGAGGYQ",
+  "tags": []
+}
